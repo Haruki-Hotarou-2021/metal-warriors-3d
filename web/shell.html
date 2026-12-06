@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Metal Warriors 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}
+canvas.emscripten{display:block;width:100vw;height:100vh;border:0;outline:0}
+</style></head><body>
+<canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+<script>var Module={canvas:document.getElementById('canvas')};</script>
+{{{ SCRIPT }}}
+</body></html>

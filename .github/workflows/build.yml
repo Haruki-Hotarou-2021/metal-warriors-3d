@@ -1,0 +1,63 @@
+name: Build all platforms
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libxkbcommon-dev
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+      - uses: actions/upload-artifact@v4
+        with: { name: MetalWarriors3D-linux, path: build/metalwarriors }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64 && cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with: { name: MetalWarriors3D-windows, path: build/Release/metalwarriors.exe }
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - run: emcmake cmake -B build -DPLATFORM=Web -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+      - run: mkdir site && cp build/index.* site/
+      - uses: actions/upload-artifact@v4
+        with: { name: MetalWarriors3D-web, path: site }
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with: { path: site }
+
+  deploy-pages:
+    needs: web
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: MetalWarriors3D-android, path: android/app/build/outputs/apk/debug/*.apk }
