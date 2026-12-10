@@ -17,7 +17,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libxkbcommon-dev
       - run: cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
       - uses: actions/upload-artifact@v4
-        with: { name: MetalWarriors3D-linux, path: build/metalwarriors }
+        with:
+          name: MetalWarriors3D-linux
+          path: |
+            build/metalwarriors
+            build/assets
 
   windows:
     runs-on: windows-latest
@@ -25,7 +29,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: cmake -B build -A x64 && cmake --build build --config Release
       - uses: actions/upload-artifact@v4
-        with: { name: MetalWarriors3D-windows, path: build/Release/metalwarriors.exe }
+        with:
+          name: MetalWarriors3D-windows
+          path: |
+            build/Release/metalwarriors.exe
+            build/Release/assets
 
   web:
     runs-on: ubuntu-latest

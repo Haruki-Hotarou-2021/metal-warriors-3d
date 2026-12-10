@@ -19,11 +19,15 @@ elseif (EMSCRIPTEN)
     add_executable(metalwarriors src/main.c)
     target_link_libraries(metalwarriors raylib)
     set_target_properties(metalwarriors PROPERTIES OUTPUT_NAME "index" SUFFIX ".html")
-    target_link_options(metalwarriors PRIVATE -sUSE_GLFW=3 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864
-        --shell-file ${CMAKE_SOURCE_DIR}/web/shell.html)
+    target_link_options(metalwarriors PRIVATE -sUSE_GLFW=3 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728
+        --shell-file ${CMAKE_SOURCE_DIR}/web/shell.html
+        --preload-file ${CMAKE_SOURCE_DIR}/assets@assets)
 else()
     add_executable(metalwarriors src/main.c)
     target_link_libraries(metalwarriors raylib)
+    # assets (modelo do piloto) ao lado do executavel
+    add_custom_command(TARGET metalwarriors POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:metalwarriors>/assets)
     if (WIN32 AND NOT MSVC)
         target_link_options(metalwarriors PRIVATE -static)
     endif()
